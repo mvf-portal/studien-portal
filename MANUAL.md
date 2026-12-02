@@ -1729,6 +1729,60 @@ Darum steht das Band fest in `index.html`, mit sichtbarem Standdatum.
 Eine Zahl, die ihr Alter nennt, ist besser als eine, die stillschweigend
 nicht mehr stimmt. `--pruefen` meldet ab 60 Tagen.
 
+### ⚠ Erst `fachbestand.py`, dann `dachband.py` (02.12.2026)
+
+**`py dachband.py` allein darf nicht laufen.** Es liest nur
+`daten/fachbestand.json` und setzt als Standdatum **heute** ein. Ist die
+Quelldatei alt, schreibt das Band alte Zahlen unter ein frisches Datum.
+Vor diesem Fall soll das sichtbare Standdatum schützen.
+
+Gemessen am 02.12.2026 mit `--zeigen`, bei einer Quelldatei vom
+02.11.2026:
+
+| Zahl | stand im Hub | hätte das Skript gesetzt |
+|---|---|---|
+| neue Arbeiten, täglich | 649 | 479 |
+| Studien der Hubs | 6.877 (20 Hubs) | 5.672 (**15** Hubs) |
+| Forschende | 5.373 | 5.355 |
+| Ausschreibungen | 27 | 25 |
+| Zulassungsverfahren | 147 | 134 |
+| Summe | 19.372 | 17.964 |
+| Stand | 2. November | **2. Dezember** über Zahlen vom 2. November |
+
+Die Zahlen im Hub sind also fortgeschrieben worden, `fachbestand.json`
+aber nicht. Die Reihenfolge ist darum:
+
+    py fachbestand.py    erst neu zählen
+    py dachband.py       dann einsetzen
+
+**Woran es auffiel:** an der Hubzahl. Das Band im Hub sagte 20 Hubs, das
+neu gebaute 15. Wer nur auf die Summe sieht, hält 17.964 gegen 19.372
+für einen Zählunterschied. Die Hubzahl zeigt den Monat deutlicher als
+die Summe.
+
+### Ein verlorenes Band kommt aus Git, nicht aus dem Skript
+
+Am 01.12.2026 hat Commit `52f0e52` den ganzen Block entfernt, weil die
+Datei neu geschrieben statt gepatcht wurde. 98 insertions gegen 95
+deletions bei einer Änderung von „sieben" auf „acht Datenbanken" waren
+der Hinweis, den niemand gelesen hat. Die Warnung „NICHT VON HAND
+AENDERN" stand im entfernten Block selbst, also dort, wo sie nach dem
+Entfernen nicht mehr zu finden war.
+
+Der Rückbau am 02.12.2026 lief **nicht** über `py dachband.py`, sondern
+byte-genau aus `52f0e52^`, eingesetzt mit `einsetzen()` aus dem
+Hausskript, damit dessen Marken-Prüfungen greifen:
+
+    band = git show 52f0e52^:index.html, Block zwischen den Marken
+    dachband.einsetzen(band)
+
+Ergebnis 92 insertions, 0 deletions, Länge genau Block plus zwei
+Leerzeilen. Gegengeprüft auf beides: die Marken und `19.372` müssen
+dastehen, `17.964` und „Stand 2. Dezember" dürfen nie.
+
+Das Skript arbeitet dabei richtig: es baut aus seiner Quelle. Ist diese
+Quelle nicht der neueste Stand, liefert Git die besseren Zahlen.
+
 ### Die Regeln des Hub-Repos, die dabei gelten
 
 Aus dessen `CLAUDE.md`, und sie sind keine Förmlichkeiten:
