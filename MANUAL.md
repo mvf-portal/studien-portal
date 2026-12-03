@@ -1872,7 +1872,7 @@ Fingerabdruck liegt in `teile/band_umfeld.json`.
 
 ### Zwei Zählfallen auf einer Datei (03.12.2026)
 
-Dieselbe Zahl, drei Wege, drei Ergebnisse. Alle drei an derselben
+Dieselbe Zahl, vier Wege, drei Ergebnisse, alle an derselben
 `index.html` gemessen:
 
 | Weg | Rubriken | Quellen |
@@ -1887,6 +1887,14 @@ Die DOAJ-Quelle steht in einfachen, weil ihre Adresse selbst doppelte
 enthält, `%22` in der Suchanfrage. Zwei Sitzungen hatten dieselbe Datei
 vor sich und kamen auf 89 und auf 90.
 
+Nachgetragen am 03.12.2026, nach der Gegenmessung der Sitzung „Portal
+Augenheilkunde": **Die Anführungszeichen sind innerhalb derselben Zeile
+gemischt.** Dieselbe DOAJ-Quelle trägt `c:"openaccess"` in doppelten und
+`u:'https://...'` in einfachen. Deren Zähler suchte `{c:"` und kam
+deshalb richtig heraus, nicht weil er robuster war, sondern weil er ein
+Feld traf, an dem die Falle noch nicht zugeschlagen hatte. Ein Zähler
+ist also nicht geprüft, solange er nur auf einem Feld gemessen wurde.
+
 **Falle zwei, das Komma vor der Klammer.** Beide Arrays enden auf
 `},\n];`. JScript, die alte Engine von Windows, zählt dieses letzte
 Komma als weiteres, leeres Element. Der Parser, der die erste Falle
@@ -1897,6 +1905,13 @@ Die Wache zählt seither am geparsten Objekt und sagt in ihrer Meldung,
 welchen Weg sie genommen hat. Ist `cscript` nicht zu haben, fällt sie
 **nicht still** auf den Text zurück, sondern schreibt dazu, dass ihre
 Zahlen an Anführungszeichen vorbeizählen können.
+
+**Und dieselbe Zeile zählt in zwei Engines verschieden.** JScript auf
+`cscript` ist ES3 und zählt das Komma vor der schließenden Klammer als
+Element. V8 im Browser folgt ES5 und zählt es nicht. Wer `length` in der
+Browserprüfung richtig bekommt, hat damit keine Zusicherung für die
+Wache, die auf `cscript` läuft. Darum zählt sie die besetzten Plätze.
+Das ist in beiden Engines dasselbe Ergebnis.
 
 Die Lehre ist nicht „Parser statt Textmuster". Beide Wege haben eine
 Falle, und keine der beiden hätte eine Prüfung gemeldet. Aufgefallen ist
