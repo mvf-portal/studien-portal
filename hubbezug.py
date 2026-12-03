@@ -37,6 +37,9 @@ KENNUNG = {"tool": "mvf-vf-landkarte", "email": "stegmaier@m-vf.de"}
 # Uebersichtsseite; wer einen Hub ergaenzt, ergaenzt ihn hier.
 PORTALE = {
     "adipositas-portal": ("adipositas", "Adipositas", "https://adipositas.m-vf.de"),
+    # Die fuenf Indikations-Hubs vom 11. bis 13.11.2026. Ohne sie zaehlt das
+    # Dach-Band "Studien der 15 Hubs" und laesst die juengsten Bestaende aus.
+    "auge-portal": ("auge", "Augenheilkunde", "https://auge.m-vf.de"),
     "diabetes-portal": ("diabetes", "Diabetes", "https://diabetes.m-vf.de"),
     "gender-portal": ("gender", "Geschlechtersensible Medizin", "https://gender.m-vf.de"),
     "healthliteracy-portal": ("healthliteracy", "Gesundheitskompetenz", "https://healthliteracy.m-vf.de"),
@@ -50,6 +53,10 @@ PORTALE = {
     "onkologie-portal": ("onkologie", "Onkologie", "https://onkologie.m-vf.de"),
     "pflege-portal": ("pflege", "Pflege & Langzeitversorgung", "https://pflege.m-vf.de"),
     "safety-portal": ("safety", "Patientensicherheit", "https://safety.m-vf.de"),
+    "genom-portal": ("genom", "Genommedizin & Seltene Erkrankungen", "https://genom.m-vf.de"),
+    "kinder-portal": ("kinder", "Kinder- und Jugendmedizin", "https://kinder.m-vf.de"),
+    "muskel-portal": ("muskel", "Muskuloskelettale Erkrankungen", "https://muskel.m-vf.de"),
+    "neuro-portal": ("neuro", "Neurologie", "https://neuro.m-vf.de"),
     "versorgungsforschung-portal": ("wissen", "Versorgungsforschung", "https://wissen.m-vf.de"),
 }
 

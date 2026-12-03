@@ -83,7 +83,7 @@ KURZ = {
     "innofonds": "Innovationsfonds-Projekte",
     "literatur": "neue Arbeiten, täglich",
     "mvf": "Beiträge in MVF",
-    "hubs": "Studien der 15 Hubs",
+    "hubs": "Studien der Hubs",
     "dkvf": "Abstracts des DKVF",
     "forschende": "Forschende",
     "institutionen": "Institutionen",
@@ -92,6 +92,29 @@ KURZ = {
     "zulassungen": "Zulassungsverfahren",
     "thesis": "Abschlussarbeiten",
 }
+
+
+def kurz(x):
+    """Die Beschriftung einer Saeule, fuer die Hubs mit gerechneter Zahl.
+
+    ⚠ NICHT EINTIPPEN. Bis zum 02.12.2026 stand in KURZ eine feste
+    Hubzahl. Am 02.11.2026 war sie richtig, der Suchindex kannte genau so
+    viele Adressen. Dann kamen fuenf Hubs dazu, und die Beschriftung waere
+    stehen geblieben: Die Daten wachsen, die Zeichenkette nicht.
+
+    Die Zahl kommt jetzt aus dem Nebentext der Saeule, den fachbestand.py
+    aus den Hub-Adressen des Suchindex selbst rechnet. Steht dort keine,
+    bricht der Bau ab. Eine Beschriftung ohne Zahl waere unauffaelliger
+    als eine falsche, aber genauso wenig wahr.
+    """
+    if x.get("k") != "hubs":
+        return KURZ.get(x["k"], x["titel"])
+    m = re.search(r"(\d+)", x.get("neben") or "")
+    if not m:
+        raise SystemExit(
+            "ABBRUCH: Die Hub-Saeule in fachbestand.json nennt keine "
+            "Hubzahl im Feld 'neben'. Erst fachbestand.py neu bauen.")
+    return "Studien der %s Hubs" % m.group(1)
 
 
 def heute_lang(d=None):
@@ -113,7 +136,7 @@ def karten(B):
                 continue
             zeilen.append("<li><b>%s</b><span>%s</span></li>"
                           % (seiten.zahl(x["zahl"]),
-                             seiten.esc(KURZ.get(s, x["titel"]))))
+                             seiten.esc(kurz(x))))
         aus.append(
             '<a class="mvf-dach-karte" href="%s"><h3>%s</h3>'
             '<p class="mvf-dach-was">%s</p><ul>%s</ul></a>'

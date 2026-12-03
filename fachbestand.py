@@ -165,7 +165,16 @@ def saeulen():
 
     def f_hubs():
         H = lade(DATEN / "suchindex-hubs.json")
-        return len(pflicht(H, "eintraege")), "aus 15 Themen-Hubs"
+        e = pflicht(H, "eintraege")
+        # ⚠ DIE HUBZAHL WIRD GERECHNET, NICHT EINGETIPPT. Bis zum
+        # 02.12.2026 stand hier fest "aus 15 Themen-Hubs". Am 02.11.2026
+        # war das richtig, der Index kannte genau 15 Adressen. Dann kamen
+        # fuenf Hubs dazu, und der Nebentext waere stehen geblieben.
+        hubs = {str(x.get("u") or "").split("//")[-1].split("/")[0]
+                for x in e if str(x.get("u") or "").startswith("http")}
+        if not hubs:
+            raise Fehlt("suchindex-hubs.json nennt keine Hub-Adressen")
+        return len(e), "aus %d Themen-Hubs" % len(hubs)
 
     dazu("hubs", "Studien der Knowledge-Hubs", "publiziert", f_hubs,
          "Arbeiten", "PubMed", "https://knowledge-hubs.de/",

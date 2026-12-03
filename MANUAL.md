@@ -1742,7 +1742,7 @@ Gemessen am 02.12.2026 mit `--zeigen`, bei einer Quelldatei vom
 | Zahl | stand im Hub | hätte das Skript gesetzt |
 |---|---|---|
 | neue Arbeiten, täglich | 649 | 479 |
-| Studien der Hubs | 6.877 (20 Hubs) | 5.672 (**15** Hubs) |
+| Studien der Hubs | 6.877 (20 Hubs) | 5.672 (**15** Hubs), beides falsch: die Zahl aus altem Bestand, das Wort verdrahtet |
 | Forschende | 5.373 | 5.355 |
 | Ausschreibungen | 27 | 25 |
 | Zulassungsverfahren | 147 | 134 |
@@ -1757,8 +1757,71 @@ aber nicht. Die Reihenfolge ist darum:
 
 **Woran es auffiel:** an der Hubzahl. Das Band im Hub sagte 20 Hubs, das
 neu gebaute 15. Wer nur auf die Summe sieht, hält 17.964 gegen 19.372
-für einen Zählunterschied. Die Hubzahl zeigt den Monat deutlicher als
-die Summe.
+für einen Zählunterschied.
+
+Berichtigt am 02.12.2026: Die Hubzahl zeigte **keinen** alten
+Datenstand. Sie stand fest verdrahtet in `fachbestand.py` und
+`dachband.py` und hätte auch nach einem frischen Datenbau 15 gesagt. Das
+Signal war also richtig und die Erklärung falsch, und das ist der
+gefährlichere der beiden Fehler: Eine Zahl, die aus einem alten Bestand
+kommt, heilt beim nächsten Bau von selbst. Eine verdrahtete heilt nie.
+Welche von beiden man vor sich hat, sagt nur ein Blick in den Code.
+
+### Die Hubzahl wird gerechnet, nicht eingetippt (02.12.2026)
+
+Die **15** im Band war kein alter Datenstand, sondern eine feste
+Zeichenkette an zwei Stellen:
+
+| Stelle | stand da | steht jetzt da |
+|---|---|---|
+| `fachbestand.py`, `f_hubs()` | `"aus 15 Themen-Hubs"` | gezählte Hub-Adressen im Suchindex |
+| `dachband.py`, `KURZ["hubs"]` | `"Studien der 15 Hubs"` | `kurz()` liest die Zahl aus dem Nebentext der Säule |
+
+Am 02.11.2026 war die 15 **richtig**: Der Suchindex kannte an dem Tag
+genau 15 Hub-Adressen, nachgezählt über das Feld `u`. Dann kamen vom 11.
+bis 13.11.2026 fünf Indikations-Hubs dazu, `hubbezug.PORTALE` führt
+seither 20, und die beiden Zeichenketten blieben stehen. Dieselbe Lehre
+wie bei `count=200` in der Newsletterkette: Eine Zahl, die einmal
+gestimmt hat, ist dadurch nicht geschützt.
+
+`kurz()` bricht ab, wenn im Nebentext der Hub-Säule keine Zahl steht,
+statt eine Beschriftung ohne Zahl zu schreiben. `KURZ["hubs"]` heißt nur
+noch „Studien der Hubs" und greift allein im Fall „Quelle fehlt", wo es
+auch keinen Nebentext gäbe.
+
+### Was am 02.12.2026 tatsächlich nachgezogen wurde
+
+Reihenfolge, und keine davon braucht Netz oder kostet etwas:
+
+    git pull --ff-only in 19 Hub-Klonen   nicht in versorgungsforschung-portal,
+                                          dort arbeitete eine andere Sitzung
+    py suchindex.py                       -> daten/suchindex-hubs.json
+    py fachbestand.py                     -> daten/fachbestand.json
+
+Vorher waren alle 20 Klone hinter dem Live-Stand, 9.389 gegen 9.512
+Archivzeilen. Nach dem Nachziehen zählen die Klone genau die 9.512 des
+Live-Stands, und `suchindex.py` führt sie zu **9.134** Einträgen zusammen
+(eine PMID in mehreren Hubs wird einmal aufgenommen).
+
+Damit trägt das Band nicht mehr weniger als vorher, sondern mehr:
+
+| Zahl | Stand 2. November | Stand 2. Dezember |
+|---|---|---|
+| neue Arbeiten, täglich | 649 | 655 |
+| Studien der Hubs | 6.877 (20) | 9.134 (**20, gerechnet**) |
+| Forschende | 5.373 | 5.355 |
+| Institutionen | — | 2.430 |
+| Summe | 19.372 | **21.617** |
+
+Die 5.355 Forschenden sind kein Rückschritt, sondern dieselbe
+Zusammenführung mit 686 gelösten Initialen. Geschrieben ist das Band
+damit noch **nicht**: `index.html` lag am 02.12.2026 bei einer anderen
+Sitzung, und zwei Sitzungen schreiben nicht in dieselbe Datei.
+
+⚠ **Die eigentliche Ursache ist noch nicht versioniert.** Der Nachtrag
+der fünf Hubs in `hubbezug.py` steht als Änderung im Arbeitsbaum, nicht
+in einem Commit. Ohne ihn baut `suchindex.py` wieder 15 Hubs, und die
+gerechnete Zahl rechnet dann wahrheitsgemäß 15.
 
 ### Ein verlorenes Band kommt aus Git, nicht aus dem Skript
 
@@ -1782,6 +1845,79 @@ dastehen, `17.964` und „Stand 2. Dezember" dürfen nie.
 
 Das Skript arbeitet dabei richtig: es baut aus seiner Quelle. Ist diese
 Quelle nicht der neueste Stand, liefert Git die besseren Zahlen.
+
+### Belegen, dass nur das Band angefasst wurde (03.12.2026)
+
+    py teile/band_umfeld_pruefen.py --vorher    Fingerabdruck nehmen
+    py dachband.py                              Band schreiben
+    py teile/band_umfeld_pruefen.py --nachher   vergleichen
+
+`einsetzen()` ersetzt per Index und kann anderes gar nicht treffen. Das
+ist eine Zusicherung des Codes, kein Messwert. Das Skript macht daraus
+einen: Es nimmt einen SHA-256 über alles, was **vor** und **nach** den
+beiden Marken steht, und vergleicht ihn hinterher. Darin liegen alle
+Rubriken, alle Quellen und die Methoden-Rubrik. Ändert sich dort ein
+Byte, war es nicht das Band.
+
+Es prüft in beide Richtungen, und die zweite ist die, an die man nicht
+denkt: Bleibt das Band unverändert, meldet es „der Lauf hat nichts
+getan". Eine Prüfung, die einen ausgefallenen Lauf bestätigt, ist
+schlimmer als keine. Gegengetestet am 03.12.2026, indem `--nachher` ohne
+Lauf dazwischen aufgerufen wurde: Umfeld in Ordnung, Band unverändert,
+Rückgabewert 1.
+
+Kennzahlen am 03.12.2026, vor dem Schreiben: 11 Rubriken, 90 Quellen,
+Methoden-Rubrik einmal, die drei berichtigten Adressen je einmal. Der
+Fingerabdruck liegt in `teile/band_umfeld.json`.
+
+### Zwei Zählfallen auf einer Datei (03.12.2026)
+
+Dieselbe Zahl, drei Wege, drei Ergebnisse. Alle drei an derselben
+`index.html` gemessen:
+
+| Weg | Rubriken | Quellen |
+|---|---|---|
+| `u:"http` im Text | 11 | **89** |
+| `u:['"]http` im Text | 11 | 90 |
+| JScript, `A.length` | **12** | **91** |
+| JScript, besetzte Plätze | 11 | 90 |
+
+**Falle eins, die Anführungszeichen.** Der erste Zähler suchte `u:"http`.
+Die DOAJ-Quelle steht in einfachen, weil ihre Adresse selbst doppelte
+enthält, `%22` in der Suchanfrage. Zwei Sitzungen hatten dieselbe Datei
+vor sich und kamen auf 89 und auf 90.
+
+**Falle zwei, das Komma vor der Klammer.** Beide Arrays enden auf
+`},\n];`. JScript, die alte Engine von Windows, zählt dieses letzte
+Komma als weiteres, leeres Element. Der Parser, der die erste Falle
+auflöst, bringt also seine eigene mit. Gezählt werden darum die
+besetzten Plätze, nicht `length`.
+
+Die Wache zählt seither am geparsten Objekt und sagt in ihrer Meldung,
+welchen Weg sie genommen hat. Ist `cscript` nicht zu haben, fällt sie
+**nicht still** auf den Text zurück, sondern schreibt dazu, dass ihre
+Zahlen an Anführungszeichen vorbeizählen können.
+
+Die Lehre ist nicht „Parser statt Textmuster". Beide Wege haben eine
+Falle, und keine der beiden hätte eine Prüfung gemeldet. Aufgefallen ist
+es, weil zwei Wege nebeneinander liefen und sich um genau eins
+unterschieden. Ein Unterschied von eins zeigt auf ein Randelement, ein
+Unterschied von vielen auf die Mitte.
+
+### Der Bandlauf vom 03.12.2026
+
+    py teile/band_umfeld_pruefen.py --vorher
+    py dachband.py
+    py teile/band_umfeld_pruefen.py --nachher
+
+Ergebnis: `index.html` 4 insertions, 4 deletions, also nur das Band.
+Außerhalb der Marken kein Byte geändert, 11 Rubriken, 90 Quellen,
+Methoden-Rubrik einmal, die drei berichtigten Adressen je einmal. Summe
+19.383 auf 21.742, Stand 2. November auf 3. Dezember 2026.
+
+Vier insertions gegen vier deletions sind der Gegensatz zum 01.12.2026,
+wo 98 gegen 95 standen. Diese beiden Zahlen sagen mehr über einen Patch
+als jede Beschreibung.
 
 ### Die Regeln des Hub-Repos, die dabei gelten
 
