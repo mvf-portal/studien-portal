@@ -178,7 +178,15 @@ def main():
         fehler.append("Eine Bandzahl steht als ? da, eine Quelle fehlte.")
 
     if neu["bandzahlen"] == alt["bandzahlen"] and neu["stand"] == alt["stand"]:
-        fehler.append("Das Band ist unveraendert, der Lauf hat nichts getan.")
+        # ⚠ NUR DIESER EINE PUNKT wird mit --unveraendert-ok zum Hinweis.
+        # Im taeglichen Lauf entscheidet git status, ob es etwas
+        # auszuliefern gibt, nicht diese Zeile. Ein rotes Wort, das jeden
+        # Morgen ohne Grund dasteht, nimmt dem echten die Wirkung.
+        if "--unveraendert-ok" in sys.argv:
+            print("--  Das Band ist unveraendert, es gab nichts zu rechnen.")
+        else:
+            fehler.append(
+                "Das Band ist unveraendert, der Lauf hat nichts getan.")
     else:
         print("ok  Das Band ist neu: Summe %s -> %s, Stand %s -> %s"
               % (alt["summe"], neu["summe"], alt["stand"], neu["stand"]))
@@ -188,7 +196,10 @@ def main():
         for f in fehler:
             print("   " + f)
         return 1
-    print("\nBand geschrieben, Umfeld unberuehrt.")
+    gleich = (neu["bandzahlen"] == alt["bandzahlen"]
+              and neu["stand"] == alt["stand"])
+    print("\n" + ("Band unveraendert, Umfeld unberuehrt." if gleich
+                  else "Band geschrieben, Umfeld unberuehrt."))
     return 0
 
 

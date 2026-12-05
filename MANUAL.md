@@ -1846,6 +1846,53 @@ dastehen, `17.964` und „Stand 2. Dezember" dürfen nie.
 Das Skript arbeitet dabei richtig: es baut aus seiner Quelle. Ist diese
 Quelle nicht der neueste Stand, liefert Git die besseren Zahlen.
 
+### Die Kette laeuft werktags mit (05.12.2026)
+
+Peter am 05.12.2026: „Ja, einbauen."
+
+    py dachband_taeglich.py           bauen, pruefen, committen, pushen
+    py dachband_taeglich.py --probe   bauen und pruefen, nichts ausliefern
+
+Das Skript holt erst das Portal, nimmt den Fingerabdruck, baut
+`suchindex.py`, `fachbestand.py`, `dachband.py` und liefert aus. Es wird
+von `knowledge-hubs/scripts/morgenmeldung.py` aufgerufen, werktags um
+08:00, als vierter Abschnitt.
+
+⚠ **Die Reihenfolge ist nicht beliebig.** Die Kette liest die Hub-Klone,
+und die zieht `klon_wache.py --nachziehen` eine Zeile vorher nach.
+Umgekehrt baute sie das Band aus dem Stand von gestern.
+
+⚠ **Gepusht wird nur, wenn die Wache es erlaubt.** Schlaegt
+`band_umfeld_pruefen.py --nachher` an, bleibt alles liegen, der Schritt
+gibt 1 zurueck, und im Betreff der Morgenmeldung steht „Dach-Band nicht
+gebaut". Gefaehrlich ist nicht der alte Stand, den nennt das sichtbare
+Standdatum ohnehin, sondern dass niemand davon erfaehrt.
+
+Committet werden genau zwei Dateien, einzeln genannt: `index.html` und
+`teile-dach-band.html`. Nie `git add -A`, der Arbeitsbaum des Portals
+traegt staendig fremde und unversionierte Dateien, und das Repo ist
+oeffentlich.
+
+### Zwei Fehler, die der erste Lauf gezeigt hat
+
+**„Nichts getan" darf nicht zurueckkehren.** Die Wache meldet, wenn sich
+das Band in diesem Lauf nicht geaendert hat. Mein Code kehrte daraufhin
+zurueck, ohne zu committen. Dann liegt eine geschriebene, aber nicht
+ausgelieferte Aenderung im Klon, und kein spaeterer Lauf holt sie nach:
+Er faende die Datei ja schon so vor. Was auszuliefern ist, sagt
+`git status`, nicht die Wache.
+
+**Ein rotes Wort ohne Grund stumpft ab.** Die Wache schrieb
+„GESCHEITERT: Das Band ist unveraendert" in eine Meldung, in der nichts
+gescheitert war. Wer das eine Woche liest, liest es nicht mehr, und dann
+faellt auch das echte GESCHEITERT nicht auf. Dafuer gibt es
+`--unveraendert-ok`, und zwar nur fuer diesen einen Punkt. Gemessen:
+ohne den Schalter Rueckgabewert 1, mit ihm 0, jede andere Abweichung
+bleibt ein Fehler. Aus demselben Grund sagt der Schlusssatz jetzt „Band
+unveraendert" statt „Band geschrieben", wenn nichts geschrieben wurde.
+Eine Wache, deren letzter Satz nicht stimmt, laesst an allem zweifeln,
+was darueber steht.
+
 ### Belegen, dass nur das Band angefasst wurde (03.12.2026)
 
     py teile/band_umfeld_pruefen.py --vorher    Fingerabdruck nehmen
