@@ -2013,3 +2013,83 @@ der bloße Name. `--pruefen` zählt deshalb jetzt beides.
 
 Der Untertitel stammte aus Marianns Entwurf. Peter hat die Änderung am
 02.11.2026 ausdrücklich freigegeben.
+
+---
+
+## Die Hubzahl wird gerechnet (`hubzahl.py`, 22.12.2026)
+
+Am 22.12.2026 standen auf den ausgelieferten Seiten **drei verschiedene
+Hubzahlen** nebeneinander, und keine stimmte mehr:
+
+| Wo | Was dort stand | Gezaehlt |
+|---|---|---|
+| wissen.m-vf.de, Dach-Band | „die anderen vierzehn Hubs" | 21 |
+| studien.m-vf.de, jede Seite | „Studien der 15 Knowledge-Hubs" | 20 im Index |
+| studien.m-vf.de, Traegerteil | „Die 15 Knowledge-Hubs" | 22 |
+
+Jede war richtig, als der Satz geschrieben wurde. Danach kamen Hubs
+dazu, und die Zahl ist still veraltet, weil sie als Wort im Text stand
+und nicht als Messung.
+
+### Die Quelle
+
+```
+py hubzahl.py              die Zahlen nennen
+py hubzahl.py --gegentest  beweisen, dass die Waechter greifen
+```
+
+Ein Hub ist ein Ordner unter `Claude-Daten` mit einer `portal.json`.
+Dieselbe Datei setzt in der Portal-Vorlage `{{SLUG}}` und benennt in
+`mvf-datenschaubild` die Grafikbaender. Wer einen Hub anlegt, legt sie
+an.
+
+`alle()` zaehlt alle Hubs, den Versorgungsforschungs-Hub eingerechnet.
+`andere()` zaehlt die daneben. Zwei Waechter, beide mit Gegentest:
+unter 15 Ordnern bricht der Lauf ab (ein Rechner ohne die Hub-Ordner
+schriebe sonst „die anderen 0 Hubs" auf die Startseite), und fehlt
+`versorgungsforschung-portal` in der Liste, stimmt auch „die anderen"
+nicht.
+
+⚠ **Nicht `hubbezug.py` fragen.** Dort steht eine von Hand gepflegte
+Aufzaehlung `PORTALE` mit Anzeigenamen. Sie ist dort noetig, aber sie
+ist **nicht** die Quelle fuer die Anzahl: Am 22.12.2026 fehlten ihr
+`landmark-portal` und `schlaf-portal`, beide seit Wochen live.
+
+### Wo die Zahl jetzt herkommt
+
+* `dachband.py` setzt `{{ANDERE_HUBS}}` aus `hubzahl.andere()` und
+  `{{FESTE}}` aus `len(saeulen) - len(TAEGLICH)`. Die Fusszeile sagt,
+  die uebrigen Zahlen stuenden fest, und muss sie deshalb zaehlen.
+* `seiten.py` setzt den Traegerteil aus `hubzahl.alle()`.
+* Wo die Zahl nichts aussagte, faellt sie weg: „Studien der
+  Knowledge-Hubs" statt „Studien der 15 Knowledge-Hubs", im Geruest
+  und in der Suchzeile. **Eine Zahl, die nichts traegt, ist nur eine
+  Zahl, die veralten kann.**
+
+### Was offen bleibt
+
+`_vorlage-fach.html` nennt „die vierzehn Themen-Hubs". Das ist ein
+Entwurfspapier mit eigener Dramaturgie, kein Bestandstext, und steht
+auf `fach.html`. Nicht angefasst.
+
+---
+
+## ⚠ `seite.py` und `seiten.py` streiten um `index.html`
+
+Beide schreiben dieselbe Datei:
+
+* `seiten.py` baut acht Seiten, darunter `index.html`, die Startseite
+  mit den Kacheln **und dem Grafikband**.
+* `seite.py` schreibt die Kartenseite nach `index.html` **und** nach
+  `landkarte.html`. Der Kommentar dort stammt aus der Zeit, als die
+  Karte die Startseite war.
+
+Wer die Kette aus diesem MANUAL der Reihe nach laeuft, bekommt die
+**Kartenseite** als Startseite, und das Grafikband ist weg. Live liegt
+seit dem 21.12.2026 die Kacheln-Startseite, also die Fassung von
+`seiten.py`.
+
+⚠ **`seiten.py` muss nach `seite.py` laufen**, oder `seite.py` darf
+`index.html` nicht mehr schreiben. Am 22.12.2026 hat ein Lauf nach dem
+MANUAL die Startseite ueberschrieben. Gemerkt nur, weil die Gegenprobe
+nach `band-landkarte.svg` suchte und 0 fand.
