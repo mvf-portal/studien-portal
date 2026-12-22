@@ -46,17 +46,29 @@
   .netz .wrap, .ortsleiste .wrap{ max-width:1180px; margin-left:auto; margin-right:auto;
          padding-left:22px; padding-right:22px; box-sizing:border-box; }
   @media (max-width:560px){ .netz .wrap, .ortsleiste .wrap{ padding-left:16px; padding-right:16px; } }
+  /* Unter 400 px zaehlt jeder Pixel - das sind die schmalsten Telefone, die
+     noch im Umlauf sind (iPhone SE der ersten Reihe: 320 px). */
+  @media (max-width:400px){ .netz .wrap, .ortsleiste .wrap{ padding-left:10px; padding-right:10px; } }
   :root[data-theme="dark"] .netz{ --nz-petrol:#4FC2C4; }
   @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .netz{ --nz-petrol:#4FC2C4; } }
   .netz *{ box-sizing:border-box; }
   /* Breite und Seitenrand kommen von .wrap der jeweiligen Seite - Hubs und
      Uebersicht setzen den Rand verschieden, die Leiste soll buendig mit dem
      Inhalt darunter stehen. */
-  .netz-innen{ display:flex; align-items:center; gap:4px; min-height:44px; }
+  /* flex-wrap ist die Notbremse gegen seitliches Verschieben der ganzen Seite.
+     Gemessen am 12.11.2026 auf diabetes.m-vf.de bei 323 px Fensterbreite: Die
+     Leiste war 357 px breit (Wortmarke 167 + Knopf 116 + Darstellungsschalter
+     34 + Rand 32 + Abstaende 8), die Seite liess sich um 24 px zur Seite
+     schieben. Solange alles nebeneinander passt, aendert wrap nichts; passt es
+     nicht, rutscht der Darstellungsschalter in eine zweite Zeile, statt dass
+     die ganze Seite wandert. Bewusst kein display:none unter 400 px: Der
+     Schalter ist der einzige Weg zu Hell und Dunkel, im Handy-Menue steht er
+     nicht. */
+  .netz-innen{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:44px; }
   .netz a, .netz button{ font:inherit; color:inherit; }
   .netz a:focus-visible, .netz button:focus-visible{ outline:2px solid var(--nz-gold); outline-offset:2px; border-radius:4px; }
   .netz-marke{ display:flex; align-items:center; gap:9px; text-decoration:none; padding:8px 14px 8px 0;
-               margin-right:6px; border-right:1px solid #2E3D52; font-weight:700; letter-spacing:.09em; font-size:12.5px; color:#FFF; white-space:nowrap; }
+               margin-right:6px; border-right:1px solid #2E3D52; font-weight:700; letter-spacing:.02em; font-size:12.5px; color:#FFF; white-space:nowrap; }
   .netz-marke img{ width:20px; height:20px; display:block; }
   .netz-marke b{ color:var(--nz-gold); font-weight:700; }
   .netz-knopf, .netz-link{ background:none; border:0; cursor:pointer; padding:13px 11px; text-decoration:none;
@@ -114,7 +126,10 @@
   .ortsleiste-innen{ display:flex; align-items:center; gap:6px; min-height:58px; }
   .ort-name{ display:flex; align-items:center; gap:11px; text-decoration:none; color:var(--ink,#111); margin-right:18px; min-width:0; }
   .ort-name img{ width:34px; height:34px; flex:0 0 34px; display:block; }
-  .ort-name small{ display:block; font-size:10.5px; letter-spacing:.12em; font-weight:700; color:var(--ink-soft,#444A50); }
+  /* Sperrung von .12em auf .03em, weil „Knowledge-Hub" seit dem 12.11.2026
+     gemischt gesetzt ist - eine fuer Versalien gemachte Sperrung zerreisst
+     gemischten Satz. */
+  .ort-name small{ display:block; font-size:10.5px; letter-spacing:.03em; font-weight:700; color:var(--ink-soft,#444A50); }
   .ort-name b{ display:block; font-size:14.5px; color:var(--brand,#0051A1); line-height:1.2; }
   .ort-links{ display:flex; gap:2px; }
   .ort-links a{ padding:18px 11px 17px; font-size:13.5px; font-weight:700; color:var(--ink-soft,#444A50);
@@ -166,6 +181,14 @@
      fuer schmale Bildschirme (startseite_neu.sprungleiste, links=False). */
   .ortsleiste.nur-handy{ display:none; }
   @media (max-width:980px){ .netz-mvf .lang{ display:none; } }
+  /* Seit dem 12.11.2026 traegt die Leiste zwei Eintraege mehr („Ueber uns",
+     „Kontakt") und den Radar. Gemessen auf einem 1024er Bildschirm: Die Teile
+     ergaben zusammen 1.032 px bei 1.009 px Platz, die Leiste wurde zweizeilig.
+     Als Erstes weicht deshalb der Absender rechts - er steht auf jeder Seite
+     noch einmal im Fuss, geht also nirgends verloren. DE/EN bleibt stehen:
+     Zwischen 860 und 1.120 px gaebe es sonst gar keinen Sprachwechsel, denn
+     im Handy-Menue erscheint er erst unter 860. */
+  @media (max-width:1120px){ .netz-mvf{ display:none; } }
   @media (max-width:860px){
     .netz-rechts, .netz-link{ display:none; }
     .netz-spalten{ grid-template-columns:1fr 1fr; }
@@ -210,10 +233,39 @@
   <div class="netz-innen wrap">
     <a class="netz-marke" href="https://knowledge-hubs.m-vf.de/" title="Zur Übersicht aller Knowledge-Hubs">
       <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciCiAgICAgYXJpYS1sYWJlbD0iS25vd2xlZGdlLUh1YiB2b24gTW9uaXRvciBWZXJzb3JndW5nc2ZvcnNjaHVuZyI+CiAgPCEtLSBEYXMgWmVpY2hlbiBkZXIgUmVpaGU6IGRpZSBnb2xkZW5lIExlaXN0ZSB6aXRpZXJ0IGRlbiAibW9uaXRvciItQmFsa2VuCiAgICAgICBkZXMgTVZGLUxvZ29zLCBkaWUgdmllciBLYWNoZWxuIHN0ZWhlbiBmdWVyIGRpZSBIdWJzLiBCZXd1c3N0IG51ciB2aWVyCiAgICAgICBzdGF0dCB6d29lbGYgLSBiZWkgMTYgUGl4ZWxuIGluIGRlciBUYWJsZWlzdGUgemVyZmFlbGx0IGplZGVzIGZlaW5lcmUKICAgICAgIFJhc3RlciB6dSBHcmF1LgoKICAgICAgIEluIEFMTEVOIHp3b2VsZiBQb3J0YWxlbiBkYXNzZWxiZSBaZWljaGVuLCBhdWNoIGluIGRlciBGYXJiZTogV2VyIGRyZWkKICAgICAgIEh1YnMgb2ZmZW4gaGF0LCBzb2xsIGVpbmUgUmVpaGUgc2VoZW4gdW5kIG5pY2h0IGRyZWkgTWFya2VuLiBEZXIKICAgICAgIFVudGVyc2NoaWVkIGJsZWlidCBkZXIgVm9yc2NoYWx0c2VpdGUgdm9yYmVoYWx0ZW4gLSBkb3J0IHNpbmQgZGllCiAgICAgICBLYWNoZWxuIGdvbGQgc3RhdHQgd2Vpc3MsIHdlaWwgZG9ydCBhbGxlIEh1YnMgenVzYW1tZW5zdGVoZW4uIC0tPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEzIiBmaWxsPSIjMDA1MUExIi8+CiAgPHJlY3QgeD0iNjYuNiIgeT0iODEuOSIgd2lkdGg9Ijc2LjgiIGhlaWdodD0iMzQ4LjIiIHJ4PSIxNy45IiBmaWxsPSIjQkU5RTUzIi8+CiAgPGcgZmlsbD0iI0ZGRkZGRiI+CiAgICA8cmVjdCB4PSIxODQuMyIgeT0iMTI1LjUiIHdpZHRoPSIxMTIuNiIgaGVpZ2h0PSIxMTIuNiIgcng9IjI0LjgiLz4KICAgIDxyZWN0IHg9IjMzMi43IiB5PSIxMjUuNSIgd2lkdGg9IjExMi42IiBoZWlnaHQ9IjExMi42IiByeD0iMjQuOCIvPgogICAgPHJlY3QgeD0iMTg0LjMiIHk9IjI3My45IiB3aWR0aD0iMTEyLjYiIGhlaWdodD0iMTEyLjYiIHJ4PSIyNC44Ii8+CiAgICA8cmVjdCB4PSIzMzIuNyIgeT0iMjczLjkiIHdpZHRoPSIxMTIuNiIgaGVpZ2h0PSIxMTIuNiIgcng9IjI0LjgiLz4KICA8L2c+Cjwvc3ZnPgo=" alt="" width="20" height="20">
-      <span>KNOWLEDGE<b>-HUBS</b></span>
+      <!-- Gemischte Schreibweise seit 12.11.2026 auf Anweisung des
+           Herausgebers: Beim Innovationsfonds-Radar sind alle Versalien
+           abgeschafft worden, die Leiste zieht mit. Die Sperrung faellt dabei
+           von .09em auf .02em - sie war fuer Grossbuchstaben gesetzt und
+           zerreisst gemischten Satz. Nebenwirkung, gemessen: Die Wortmarke
+           wird auf dem Telefon von 167 auf 139 Pixel schmaler. -->
+      <span>Knowledge<b>-Hubs</b></span>
     </a>
     <button class="netz-knopf" type="button" id="netzKnopf" aria-expanded="false" aria-controls="netzMega">Alle Angebote<span class="pfeil" aria-hidden="true">▼</span></button>
-    <a class="netz-link" href="https://knowledge-hubs.m-vf.de/ueber-die-hubs.html">Über die Hubs</a>
+    <!-- „Ueber die Hubs" stand bis zum 12.11.2026 hier und ist in das Menue
+         „Alle Angebote" gewandert, Gruppe „Weitere Angebote" - Platz fuer
+         „Ueber uns" und „Kontakt", die laut Marianns Liste „Was noch fehlt"
+         (Teil 2, Punkt 9) in die Leiste jedes Angebots gehoeren.
+         ⚠ Der Bau des Innovationsfonds-Radars suchte seine Einfuegestelle
+         mit einem assert auf „Ueber die Hubs". Die Innofonds-Sitzung ist am
+         12.11.2026 vorgewarnt worden, bevor dieser Eintrag ging. Wer hier
+         wieder etwas herausnimmt, sagt dort vorher Bescheid. -->
+    <!-- Eigener Eintrag fuer das Innovationsfonds-Radar, auf Anweisung des
+         Herausgebers vom 12.11.2026. Es steht zwar schon unter „Alle
+         Angebote" an erster Stelle der Gruppe „Weitere Angebote" - sichtbar
+         genug war es dort nicht. Auf innofonds.m-vf.de entsteht die Leiste
+         aus einer eigenen Quelle (innovationsfonds/), die an dieser Stelle
+         die Navigation jener Seite traegt; dort ist also nichts abzufangen,
+         diese Datei erreicht sie gar nicht.
+         Unter 860 px verschwindet er mit .netz-link in das Handy-Menue, wo er
+         unter „Weitere Angebote" ohnehin steht - deshalb kostet er auf dem
+         Telefon keine Breite. -->
+    <a class="netz-link netz-radar" href="https://innofonds.m-vf.de/">Innovationsfonds-Radar</a>
+    <a class="netz-link" href="https://knowledge-hubs.m-vf.de/ueber-uns.html">Über uns</a>
+    <!-- Die Kontaktseite liegt bei der Innofonds-Sitzung und gilt ALLEN
+         Angeboten der Reihe, nicht nur dem Radar. Ohne Parameter erkennt sie
+         den Hub an der Herkunftsadresse, ein schlichter Link genuegt. -->
+    <a class="netz-link" href="https://innofonds.m-vf.de/kontakt/">Kontakt</a>
     <!-- DARSTELLUNG-START ====================================================
          Schalter „Darstellung" (hell / dunkel / wie mein Geraet), links neben
          DE/EN. Entwurf Mariann Stegmaier, Canvas 2 (28.10.2026); gebaut von der
@@ -328,7 +380,7 @@
     <div class="wrap"><div class="netz-mega-karte">
       <div class="netz-spalten">
         <div class="netz-gruppe">
-          <h3>Versorgungsthemen · 11</h3>
+          <h3>Versorgungsthemen · 12</h3>
           <ul>
             <li><a data-domain="wissen.m-vf.de" href="https://wissen.m-vf.de/">Versorgungsforschung</a></li>
             <li><a data-domain="ki.m-vf.de" href="https://ki.m-vf.de/">Digitalisierung, KI &amp; Gesundheit</a></li>
@@ -341,14 +393,20 @@
             <li><a data-domain="safety.m-vf.de" href="https://safety.m-vf.de/">Patientensicherheit</a></li>
             <li><a data-domain="pflege.m-vf.de" href="https://pflege.m-vf.de/">Pflege &amp; Langzeitversorgung</a></li>
             <li><a data-domain="mental.m-vf.de" href="https://mental.m-vf.de/">Psychische Gesundheit</a></li>
+            <li><a data-domain="schlaf.m-vf.de" href="https://schlaf.m-vf.de/">Schlafmedizin</a></li>
           </ul>
         </div>
         <div class="netz-gruppe krank">
-          <h3>Krankheitsgebiete · 4</h3>
+          <h3>Krankheitsgebiete · 9</h3>
           <ul>
             <li><a data-domain="adipositas.m-vf.de" href="https://adipositas.m-vf.de/">Adipositas</a></li>
+            <li><a data-domain="auge.m-vf.de" href="https://auge.m-vf.de/">Augenheilkunde</a></li>
             <li><a data-domain="diabetes.m-vf.de" href="https://diabetes.m-vf.de/">Diabetes</a></li>
+            <li><a data-domain="genom.m-vf.de" href="https://genom.m-vf.de/">Genommedizin &amp; Seltene Erkrankungen</a></li>
             <li><a data-domain="kardio.m-vf.de" href="https://kardio.m-vf.de/">Kardiologie</a></li>
+            <li><a data-domain="kinder.m-vf.de" href="https://kinder.m-vf.de/">Kinder- &amp; Jugendmedizin</a></li>
+            <li><a data-domain="muskel.m-vf.de" href="https://muskel.m-vf.de/">Muskuloskelettale Erkrankungen</a></li>
+            <li><a data-domain="neuro.m-vf.de" href="https://neuro.m-vf.de/">Neurologie</a></li>
             <li><a data-domain="onkologie.m-vf.de" href="https://onkologie.m-vf.de/">Onkologie</a></li>
           </ul>
         </div>
@@ -356,8 +414,14 @@
           <h3>Weitere Angebote</h3>
           <ul>
             <li><a href="https://innofonds.m-vf.de/">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19.4 7.5" stroke-width="2.2"/><circle cx="8.4" cy="8.8" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.2" r="1.2" fill="currentColor" stroke="none"/></svg>
               <span><b>Innovationsfonds-Radar</b><small>Projekte und Beschlüsse des GBA-Innovationsfonds</small></span></a></li>
+            <li><a href="https://amnog.m-vf.de/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6v16.4M7.5 20h9"/><path d="M4 8.6h16"/><path d="M4 8.6 1.6 14h4.8z"/><path d="M20 8.6 17.6 14h4.8z"/></svg>
+              <span><b>AMNOG-Radar</b><small>Nutzenbewertung und Erstattungsbeträge nach Paragraf 35a SGB V</small></span></a></li>
+            <li><a href="https://navigation.m-vf.de/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>
+              <span><b>Navigation im Gesundheitswesen</b><small>Entscheidungswege: wer worüber entscheidet, Schritt für Schritt nach dem Gesetz</small></span></a></li>
             <li><a href="https://wissen.m-vf.de/ausschreibungen.html">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 12l6-6"/></svg>
               <span><b>Ausschreibungsradar</b><small>Offene Förderausschreibungen, zweimal pro Woche aktualisiert</small></span></a></li>
@@ -373,6 +437,11 @@
             <li><a href="https://www.monitor-versorgungsforschung.de/education/mvf-jahreskongresse/">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><path d="M8 13a4 4 0 0 1 8 0"/><path d="M4 15h16l-1.5 6h-13z"/></svg>
               <span><b>MVF-Fachkongress</b><small>Einmal im Jahr in Berlin</small></span></a></li>
+            <!-- Am 12.11.2026 aus der Leiste hierher gewandert, damit dort
+                 „Ueber uns" und „Kontakt" Platz haben. -->
+            <li><a href="https://knowledge-hubs.m-vf.de/ueber-die-hubs.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8.5v.01"/></svg>
+              <span><b>Über die Hubs</b><small>Wie die Hubs entstehen, woher die Studien kommen</small></span></a></li>
           </ul>
         </div>
       </div>
@@ -512,6 +581,8 @@
       <a href="mvf.html">MVF und die Hubs</a>
       <a href="eintragen.html">Eintragen</a></div>
 </nav>
+
+
 
 <main class="wrap">
 
@@ -711,7 +782,16 @@ KI-basierter Systeme zur Interpretation von …</a></div><div class="wo">Münche
   <nav class="nf-links" aria-label="Rechtliches">
     <a href="https://www.monitor-versorgungsforschung.de/impressum/">Impressum</a>
     <a href="https://www.monitor-versorgungsforschung.de/datenschutz/">Datenschutz</a>
-    <span class="nf-mail">Kontakt: <a href="mailto:info@m-vf.de">info@m-vf.de</a></span>
+    <!-- Zwei Wege statt einem, auf Anweisung des Herausgebers vom 12.11.2026:
+         „Kontakt und email bitte trennen in Kontaktformular / eMail-senden".
+         Das Formular liegt bei der Innofonds-Sitzung unter
+         innofonds.m-vf.de/kontakt/ und ist fuer ALLE Angebote der Reihe
+         gedacht, nicht nur fuer das Radar; es erkennt den Hub an der
+         Herkunftsadresse, ein schlichter Link genuegt also.
+         Die Adresse bleibt daneben SICHTBAR stehen - siehe oben: Ein blosser
+         mailto-Link tut nichts, wenn kein Mailprogramm eingerichtet ist. -->
+    <a href="https://innofonds.m-vf.de/kontakt/">Kontaktformular</a>
+    <span class="nf-mail">E-Mail senden: <a href="mailto:info@m-vf.de">info@m-vf.de</a></span>
   </nav>
 </div>
 

@@ -87,7 +87,19 @@ PLATZ = {
     "h1": "<!--__H1__-->", "unter": "<!--__UNTER__-->",
     "navigation": "<!--__NAVIGATION__-->", "inhalt": "<!--__INHALT__-->",
     "wurzel": "<!--__WURZEL__-->", "skripte": "<!--__SKRIPTE__-->",
+    "band": "<!--__BAND__-->",
 }
+
+# Das Grafikband steht NUR auf der Startseite. Auf den 192
+# Profilseiten waere ein 320 Punkte hohes Band ueber jedem Namen
+# im Weg. Es liegt zentral unter knowledge-hubs.m-vf.de/band/,
+# nicht hier: eine Kopie je Portal waere nur so frisch wie dessen
+# letzter Baulauf, und bei 25 Portalen gaebe es 25 Staende
+# derselben Zahl. Gebaut von mvf-datenschaubild\taeglich.py.
+BAND = ('<img src="https://knowledge-hubs.m-vf.de/band/'
+        'band-landkarte.svg"'
+        ' alt="Versorgungsstudien in Deutschland in Zahlen"'
+        ' style="display:block;width:100%;height:auto">')
 
 
 def esc(s):
@@ -1422,6 +1434,8 @@ def main():
         s = s.replace(PLATZ["unter"], esc(unter))
         s = s.replace(PLATZ["navigation"], navigation(datei))
         s = s.replace(PLATZ["inhalt"], bauer())
+        s = s.replace(PLATZ["band"],
+                      BAND if datei == "index.html" else "")
         s = s.replace(PLATZ["wurzel"], "")
         bau = SKRIPTE.get(datei)
         s = s.replace(PLATZ["skripte"], bau() if bau else "")

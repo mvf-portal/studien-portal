@@ -32,7 +32,11 @@ import sys
 HIER = pathlib.Path(__file__).resolve().parent
 
 # Unsere eigenen Adressen. Die stehen absichtlich auf den Seiten.
-EIGENE = {"info@m-vf.de", "stegmaier@m-vf.de", "redaktion@m-vf.de"}
+EIGENE = {"info@m-vf.de", "stegmaier@m-vf.de", "redaktion@m-vf.de",
+          # Die Signaturzeile unserer eigenen Commits. Sie steht in
+          # Bauskripten, nie auf einer ausgelieferten Seite, und hat
+          # am 22.12.2026 die ganze Auslieferung blockiert.
+          "noreply@anthropic.com"}
 
 # Musteradressen, die in Formularen und Pruefaellen stehen sollen.
 #
