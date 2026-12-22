@@ -41,6 +41,7 @@ sys.path.insert(0, str(HIER))
 DATEN = HIER / "daten"
 TEILE = HIER / "teile"
 
+import hubzahl
 import leisten
 
 # (Datei, Titel, H1, Unterzeile, Navigationsname)
@@ -351,7 +352,7 @@ def inhalt_home():
                "studien.html", len(studien), "Studien, die wir zeigen dürfen"),
         kachel("Was das Register nicht sieht", "MVF und die Hubs",
                "Häuser, die bei uns publizieren und im Studienregister "
-               "fehlen, und die Verbindung zu den 15 Knowledge-Hubs.",
+               "fehlen, und die Verbindung zu den Knowledge-Hubs.",
                "mvf.html", fehlt, "Häuser, die im Register fehlen"),
     ]
 
@@ -393,7 +394,7 @@ def inhalt_home():
   <h2>Was die Suche oben durchsucht</h2>
   <p>Ein Feld über sechs Bestände: <b>%s Einträge</b>. Forschende,
     Institutionen, Studien, MVF-Beiträge, Förderer und die <b>%s
-    Studien der 15 Knowledge-Hubs</b>, jede mit deutschem Titel.</p>
+    Studien der Knowledge-Hubs</b>, jede mit deutschem Titel.</p>
   <p>Die Hub-Studien laden im Hintergrund nach, weil sie für sich schon
     so groß sind wie alles übrige zusammen. Tippen können Sie sofort,
     die Hub-Treffer erscheinen, sobald sie da sind.</p>
@@ -1199,8 +1200,8 @@ def inhalt_mvf():
 
     aus.append('''
 <section class="traeger">
-  <h2>Die 15 Knowledge-Hubs</h2>
-  <p class="was">Neben dieser Landkarte führen wir 15 thematische
+  <h2>Die %s Knowledge-Hubs</h2>
+  <p class="was">Neben dieser Landkarte führen wir %s thematische
     Knowledge-Hubs mit zusammen <b>%s Studien</b> aus PubMed, jede mit
     deutschem Titel und deutscher Zusammenfassung. Sie decken Themen ab,
     die ein Studienregister nicht kennt, etwa Gesundheitskompetenz, Klima
@@ -1223,7 +1224,8 @@ def inhalt_mvf():
     Suche oben durchsucht Titel, Abstract und Autor:innen.</p>
   <a class="mehr" href="https://www.monitor-versorgungsforschung.de/">Zur
     Zeitschrift</a>
-</section>''' % (zahl(len((HS.get("eintraege") or []))), zahl(mvf_n)))
+</section>''' % (hubzahl.alle(), hubzahl.alle(),
+                   zahl(len((HS.get("eintraege") or []))), zahl(mvf_n)))
     return "\n".join(aus)
 
 

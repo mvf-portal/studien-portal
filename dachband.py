@@ -30,6 +30,7 @@ import sys
 HIER = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 
+import hubzahl                                            # noqa: E402
 import seiten                                             # noqa: E402
 
 DATEN = HIER / "daten"
@@ -48,6 +49,12 @@ ENDE = "<!-- __DACH_BAND_ENDE__ -->"
 
 # Die Stelle, vor der das Band stehen soll: direkt vor „Aktuell im Hub".
 ANKER = '      <!-- Band „Aktuell im Hub'
+
+# Diese Saeulen fuehrt der taegliche Lauf des Hubs selbst nach. Alle
+# anderen stehen fest, und genau diese Zahl nennt die Fusszeile.
+# ⚠ NICHT EINTIPPEN: Bis zum 22.12.2026 stand dort "die uebrigen zehn
+# Zahlen". Das war richtig, solange es 13 Saeulen waren.
+TAEGLICH = ("literatur", "ausschreibungen", "zulassungen")
 
 # So alt darf der Stand werden, bevor die Pruefung meckert.
 HOECHSTALTER_TAGE = 60
@@ -153,6 +160,10 @@ def bauen():
     t = t.replace("{{STAND}}", heute_lang())
     t = t.replace("{{SUMME}}", seiten.zahl(B["gesamt"]))
     t = t.replace("{{QUELLEN}}", str(len(B["saeulen"])))
+    # ⚠ BEIDE ZAHLEN GERECHNET. Siehe hubzahl.py und TAEGLICH oben.
+    t = t.replace("{{ANDERE_HUBS}}", str(hubzahl.andere()))
+    fest = [x for x in B["saeulen"] if x["k"] not in TAEGLICH]
+    t = t.replace("{{FESTE}}", str(len(fest)))
     offen = re.findall(r"\{\{[A-Z_]+\}\}", t)
     if offen:
         raise SystemExit("Platzhalter nicht gefuellt: %s" % ", ".join(offen))
