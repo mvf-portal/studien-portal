@@ -28,6 +28,7 @@ import sys
 HIER = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 
+import hubzahl                                            # noqa: E402
 import leisten                                            # noqa: E402
 import seiten                                             # noqa: E402
 
@@ -112,7 +113,11 @@ def bauen():
     B = json.loads((DATEN / "fachbestand.json").read_text(encoding="utf-8"))
     vorlage = VORLAGE.read_text(encoding="utf-8")
 
-    inhalt = vorlage.replace("{{GRUPPEN}}", gruppenblock(B))
+    # ⚠ Die Hubzahl wird gerechnet, siehe hubzahl.py. Bis zum
+    # 22.12.2026 stand hier "die vierzehn Themen-Hubs".
+    inhalt = vorlage.replace("{{THEMEN_HUBS}}",
+                             str(hubzahl.andere()))
+    inhalt = inhalt.replace("{{GRUPPEN}}", gruppenblock(B))
     inhalt = inhalt.replace("{{PFLEGE}}", pflegeblock(B["pflege"]))
     inhalt = inhalt.replace("{{UNMESSBAR}}", "\n".join(
         "    <li>%s</li>" % seiten.esc(x)
@@ -136,6 +141,10 @@ def bauen():
     s = s.replace(seiten.PLATZ["inhalt"], inhalt)
     s = s.replace(seiten.PLATZ["wurzel"], "")
     s = s.replace(seiten.PLATZ["skripte"], "")
+    # Das Grafikband steht nur auf der Startseite. Ohne diese
+    # Zeile bliebe der Platzhalter im Klartext stehen, und
+    # kontrolle_auslieferung.py hat genau das gefunden.
+    s = s.replace(seiten.PLATZ["band"], "")
     # ⚠ NICHT VERLINKT IST NICHT UNSICHTBAR. GitHub Pages liefert jede
     # Datei des Repos aus, und studien.m-vf.de ist live. Am 02.11.2026
     # gemessen: standort-vorlage.html gab HTTP 200 mit {{DNVF}} im

@@ -2066,11 +2066,13 @@ ist **nicht** die Quelle fuer die Anzahl: Am 22.12.2026 fehlten ihr
   und in der Suchzeile. **Eine Zahl, die nichts traegt, ist nur eine
   Zahl, die veralten kann.**
 
-### Was offen bleibt
+### Auch das Entwurfspapier zaehlt
 
-`_vorlage-fach.html` nennt „die vierzehn Themen-Hubs". Das ist ein
-Entwurfspapier mit eigener Dramaturgie, kein Bestandstext, und steht
-auf `fach.html`. Nicht angefasst.
+`fach.py` setzt `{{THEMEN_HUBS}}` aus `hubzahl.andere()`. In
+`_vorlage-fach.html` stand „die vierzehn Themen-Hubs". `fach.html` ist
+ein Entwurf, nicht verlinkt und nicht beworben, aber ausgeliefert, und
+eine falsche Zahl auf einer Seite, die niemand prueft, faellt eben
+niemandem auf.
 
 ---
 
@@ -2089,7 +2091,15 @@ Wer die Kette aus diesem MANUAL der Reihe nach laeuft, bekommt die
 seit dem 21.12.2026 die Kacheln-Startseite, also die Fassung von
 `seiten.py`.
 
-⚠ **`seiten.py` muss nach `seite.py` laufen**, oder `seite.py` darf
-`index.html` nicht mehr schreiben. Am 22.12.2026 hat ein Lauf nach dem
-MANUAL die Startseite ueberschrieben. Gemerkt nur, weil die Gegenprobe
-nach `band-landkarte.svg` suchte und 0 fand.
+**Behoben am 22.12.2026.** Peter: „Ja, aendern." `seite.py` schreibt
+seitdem **nur noch `landkarte.html`**. Die Startseite gehoert allein
+`seiten.py`, und die Reihenfolge der Kette ist damit gleichgueltig.
+
+Dazu eine Wache am Ende von `seite.py`: Traegt `index.html` kein
+`band-landkarte.svg` mehr, sagt das Skript es und gibt 1 zurueck. Wer
+die Startseite kuenftig doch ueberschreibt, erfaehrt es im selben Lauf
+und nicht erst live.
+
+Der alte Fehler, zum Nachlesen: Am 22.12.2026 hat ein Lauf nach diesem
+MANUAL die Startseite ueberschrieben und das Band entfernt. Gemerkt nur,
+weil die Gegenprobe nach `band-landkarte.svg` suchte und 0 fand.
